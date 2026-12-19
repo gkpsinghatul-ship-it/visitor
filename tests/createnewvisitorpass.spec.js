@@ -2,6 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { getEnvironmentConfig } from '../config/environment';
 import { visitorLocators } from '../locators';
+import visitorTestData from '../test-data/viitordata.json';
 
 test('Verify Create New Visitor Pass Popup', async ({ page }) => {
 
@@ -34,21 +35,14 @@ test('Verify Create New Visitor Pass Popup', async ({ page }) => {
     '9' + Math.floor(100000000 + Math.random() * 900000000);
 
   const visitorData = {
-    mobile: randomMobile.toString(),
-    name: 'Atul Singh',
-    accompany: '2',
-    company: 'ABC Technologies',
-    address: 'Noida Sector 62',
-    host: 'Rahul Sharma',
-    purpose: 'Business Meeting'
+    ...visitorTestData,
+    mobile: randomMobile.toString()
   };
 
   console.log('Generated Mobile Number:', visitorData.mobile);
 
   // Fill Visitor Details
   await page.getByPlaceholder('Enter Mobile No').fill(visitorData.mobile);
-
-  await page.getByPlaceholder('Enter Name').fill(visitorData.name);
 
   await page.getByPlaceholder('Enter Number').fill(visitorData.accompany);
 
@@ -73,7 +67,12 @@ test('Verify Create New Visitor Pass Popup', async ({ page }) => {
 
   // Save Photo
   await page.locator("//span[normalize-space()='Save']").click();
-await page.locator(".spinner").waitFor({ state: "hidden" });
+  await page.locator(".spinner").waitFor({ state: "hidden" });
+
+  // Fill name after photo capture because the camera workflow resets it
+  const nameInput = page.getByPlaceholder('Enter Name');
+  await nameInput.fill(visitorData.name);
+  await expect(nameInput).toHaveValue(visitorData.name);
 
   // Submit Visitor Pass
   await page.locator("//button[@type='submit']").click();
